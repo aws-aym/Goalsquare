@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Goalsquare</title>
+<meta name="claude:search" content="A phone-style school social app prototype. Students post goals and photos, teachers give personalized assignments, parents comment, and teachers and parents message each other. It has profile pictures, a photo feed, avatar circles and a bottom tab bar. A student portfolio and parent-teacher communication app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#fff;--soft:#f1f2f6;--ink:#15161c;--muted:#666a7c;--line:#e3e4ea;--accent:#4b4fd0;--on:#fff;--student:#0c7d6b;--teacher:#5559d6;--parent:#c2560a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1016;--soft:#1c1e28;--ink:#f0f1f7;--muted:#9da1b3;--line:#2a2d3a;--accent:#a3a6ff;--on:#12131a;--student:#5fd6c0;--teacher:#a3a6ff;--parent:#ffa864}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1016;--soft:#1c1e28;--ink:#f0f1f7;--muted:#9da1b3;--line:#2a2d3a;--accent:#a3a6ff;--on:#12131a;--student:#5fd6c0;--teacher:#a3a6ff;--parent:#ffa864}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header,main{max-width:470px;margin:auto}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);padding:11px 14px;font-size:1.45rem;font-weight:800;letter-spacing:-.04em;z-index:5}
+main{padding-bottom:90px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:var(--accent);color:var(--on);border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+input,select,textarea{width:100%;min-width:0;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--student)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h2{font-size:1.15rem;margin:4px 0 8px}
+small{display:block;color:var(--muted);font-size:.8rem}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:470px;margin:auto;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;color:var(--muted);padding:9px 0 6px;font-size:.68rem}
+nav button[aria-current=true]{color:var(--ink)}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.student{--r:var(--student)}.teacher{--r:var(--teacher)}.parent{--r:var(--parent)}
+.av{width:36px;height:36px;flex:none;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;background:var(--soft);color:var(--r);font-weight:700}
+.av.lg{width:56px;height:56px;font-size:1.4rem}
+.av.xl{width:88px;height:88px;font-size:2.2rem}
+.av.xs{width:24px;height:24px;font-size:.7rem}
+.stories{display:flex;gap:8px;overflow-x:auto;padding:12px 10px 6px}
+.story{flex:none;width:74px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;padding:0}
+.story small{color:var(--ink);max-width:74px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ring{display:flex;padding:2px;border-radius:50%;border:3px solid transparent}
+.story[aria-pressed=true] .ring{background:linear-gradient(var(--bg),var(--bg)) padding-box,conic-gradient(var(--student),var(--teacher),var(--parent),var(--student)) border-box}
+.note{text-align:center;padding-bottom:8px;border-bottom:1px solid var(--line)}
+article{border-bottom:1px solid var(--line);padding-bottom:14px}
+.top{display:flex;gap:10px;align-items:center;padding:10px 12px}
+.photo{display:block;width:100%;max-height:470px;object-fit:cover}
+.body{padding:0 12px}
+section{padding:12px}
+label{display:block;margin:12px 0;font-weight:600}
+label>*{margin-top:4px;font-weight:400}
+.row{display:flex;gap:8px;margin-top:8px}
+.task{border:1px solid var(--line);border-left:4px solid var(--teacher);border-radius:10px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+.task button{margin-top:6px}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--student)}
+summary{cursor:pointer;color:var(--accent);font-weight:600;margin-top:6px}
+.like{display:flex;gap:6px;align-items:center;background:none;color:var(--ink);padding:8px 0}
+.like[aria-pressed=true]{color:#e0315c}
+.like[aria-pressed=true] svg{fill:currentColor}
+p{margin:6px 0;overflow-wrap:anywhere}
+.c b{color:var(--r)}
+.empty{text-align:center;color:var(--muted);padding:56px 24px}
+.thread{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;color:var(--ink);padding:10px 0}
+.thread span{min-width:0}
+.thread small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.msg{width:fit-content;max-width:80%;background:var(--soft);border-radius:18px;padding:8px 13px}
+.msg.me{margin-left:auto;background:var(--accent);color:var(--on)}
+.send{position:sticky;bottom:calc(60px + env(safe-area-inset-bottom,0px));background:var(--bg);padding:8px 0}
+.head{display:flex;align-items:center;gap:20px}
+.stats{display:flex;flex:1;justify-content:space-around;text-align:center}
+.stats b{display:block;font-size:1.2rem}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:12px 0}
+.grid>*{width:100%;min-width:0;aspect-ratio:1;object-fit:cover;background:var(--soft);overflow:hidden}
+.grid div{padding:8px;font-size:.75rem}
+.plain{background:var(--soft);color:var(--ink)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;z-index:20}
+</style>
+</head>
+<body>
+<header>SamePage</header>
+<main id="view"></main>
+<nav id="nav"></nav>
+<div id="toast" role="status" hidden></div>
+<script>
+const KEY='samepage-v2';
+const fresh=()=>({users:{
+s1:{role:'student',name:'Maya',bio:''},
+s2:{role:'student',name:'Jordan',bio:''},
+t:{role:'teacher',name:'Ms. Rivera',bio:''},
+p1:{role:'parent',name:'Maya’s mom',bio:'',kid:'s1'},
+p2:{role:'parent',name:'Jordan’s dad',bio:'',kid:'s2'}},
+posts:[],msgs:{p1:[],p2:[]}});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+S=S||fresh();
+let meId='s1',tab='home',chat=null,draft='',timer;
+
+// [practice, strategy, at home]
+const HELP={
+'Fractions':['Do 10 fraction problems on Khan Academy','Draw fraction bars for three tricky problems','Double a recipe together and work out the amounts'],
+'Reading':['Write a two-sentence summary after each chapter','Keep a list of questions and new words','Talk about the book over dinner'],
+'Essay writing':['Outline a thesis and three points first','Review the thesis statement guide on Purdue OWL','Listen to the draft read out loud'],
+'Staying organized':['Write every due date in one planner','Break the next task into 20-minute steps','Plan the week together on Sunday'],
+'Test anxiety':['Take a short timed practice quiz','Try slow breathing before starting','Set a calm review time and a regular bedtime']};
+const ASK={student:'Add a comment…',teacher:'Give feedback…',parent:'Suggest a way to help at home…'};
+
+const $=id=>document.getElementById(id);
+const U=id=>S.users[id];
+const me=()=>U(meId);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const post=id=>S.posts.find(p=>p.id==id);
+const sees=p=>me().role==='teacher'||p.kid===(me().kid||meId);
+const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const av=(id,size='')=>{const u=U(id),c=`av ${u.role} ${size}`;return u.pic?`<img class="${c}" src="${u.pic}" alt="">`:`<span class="${c}" aria-hidden="true">${esc([...u.name][0])}</span>`};
+const who=u=>u.role==='parent'?`Parent of ${U(u.kid).name}`:u.role==='teacher'?'Teacher':'Student';
+const person=(id,sub)=>`${av(id)}<span><b>${esc(U(id).name)}</b><small>${esc(sub)}</small></span>`;
+const ago=t=>{const m=(Date.now()-t)/6e4|0;return m<1?'now':m<60?m+'m':m<1440?(m/60|0)+'h':(m/1440|0)+'d'};
+const day=d=>new Date(d+'T00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
+
+const task=p=>`<div class="task"><small>Assignment for ${esc(U(p.kid).name)}${p.task.due?`, due ${day(p.task.due)}`:''}</small><b>${esc(p.task.title)}</b>${meId===p.kid?`<br><button data-act="done" data-id="${p.id}">${p.task.done?'✓ Done (undo)':'Mark as done'}</button>`:`<small>${p.task.done?'✓ Done':'Not done yet'}</small>`}</div>`;
+const goal=p=>{
+  const g=p.goal,[a,b,home]=HELP[g.topic];
+  const tips=g.progress>=75?['Explain it to someone else','Set a slightly harder goal']:me().role==='parent'?[home,a]:[a,b];
+  return `<div class="bar"><i style="width:${g.progress}%"></i></div><small>Goal ${g.progress}% done. Working on ${g.topic.toLowerCase()}.</small>${meId===p.kid?`<input type="range" max="100" step="5" value="${g.progress}" data-id="${p.id}" aria-label="Update progress">`:''}<details><summary>Try this next</summary><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></details>`;
+};
+const card=p=>`<article><div class="top">${person(p.by,`${who(U(p.by))}, ${ago(p.at)}`)}</div>${p.img?`<img class="photo" src="${p.img}" alt="Photo from ${esc(U(p.by).name)}">`:''}<div class="body">
+<button class="like" data-act="like" data-id="${p.id}" aria-label="Like" aria-pressed="${p.likes.includes(meId)}">${icon('M12 20C7 17 4 13 4 9a4 4 0 018-1 4 4 0 018 1c0 4-3 8-8 11z')}${p.likes.length}</button>
+${p.task?task(p):''}${p.text?`<p>${esc(p.text)}</p>`:''}${p.goal?goal(p):''}
+${p.comments.map(c=>`<p class="c"><b class="${U(c.by).role}">${esc(U(c.by).name)}</b> ${esc(c.t)}</p>`).join('')}
+<div class="row"><input id="c${p.id}" aria-label="Comment" placeholder="${ASK[me().role]}"><button data-act="comment" data-id="${p.id}">Post</button></div></div></article>`;
+
+const VIEWS={
+home(){
+  const list=S.posts.filter(sees).reverse();
+  return `<div class="stories">${Object.keys(S.users).map(id=>`<button class="story ${U(id).role}" data-act="as" data-id="${id}" aria-pressed="${id===meId}"><span class="ring">${av(id,'lg')}</span><small>${esc(U(id).name)}</small></button>`).join('')}</div><small class="note">Demo: tap a face to switch accounts</small>`+
+  (list.map(card).join('')||`<div class="empty"><h2>No posts yet</h2>${{student:'Tap Create to share your first goal or photo.',teacher:'Tap Create to give a student an assignment.',parent:'Tap Create to share something about your child.'}[me().role]}</div>`);
+},
+tasks(){
+  const list=S.posts.filter(p=>p.task&&sees(p)).reverse();
+  return `<section><h2>Assignments</h2>${list.map(p=>task(p)+(p.text?`<p>${esc(p.text)}</p>`:'')).join('')||'<p class="empty">No assignments yet.</p>'}</section>`;
+},
+new(){
+  const r=me().role;
+  const photo='<label>Photo (optional)<input type="file" accept="image/*" id="photo"></label><img id="preview" class="photo" alt="Selected photo" hidden>';
+  if(r==='teacher')return `<section><h2>New assignment</h2><label>Student<select id="kid">${Object.keys(S.users).filter(id=>U(id).role==='student').map(id=>`<option value="${id}">${esc(U(id).name)}</option>`).join('')}</select></label><small id="hint"></small><label>Assignment name<input id="title" placeholder="Fraction practice, page 42"></label><label>Instructions<textarea id="text" rows="3"></textarea></label><label>Due date<input type="date" id="due"></label>${photo}<button data-act="share">Post assignment</button></section>`;
+  return `<section><h2>New post</h2><label>Caption<textarea id="text" rows="3" placeholder="${r==='student'?'My goal is to…':'Something to share…'}"></textarea></label>${photo}${r==='student'?`<label>Track it as a goal?<select id="topic"><option value="">No, just a post</option>${Object.keys(HELP).map(k=>`<option value="${k}">Yes, about ${k.toLowerCase()}</option>`).join('')}</select></label>`:''}<button data-act="share">Share</button></section>`;
+},
+chat(){
+  const parent=me().role==='parent',key=parent?meId:chat;
+  if(!key)return `<section><h2>Messages</h2>${Object.keys(S.msgs).map(id=>`<button class="thread" data-act="open" data-id="${id}">${person(id,S.msgs[id].at(-1)?.t||who(U(id)))}</button>`).join('')}</section>`;
+  const other=parent?'t':key;
+  return `<section>${parent?'':'<button class="plain" data-act="back">Back</button>'}<div class="top">${person(other,who(U(other)))}</div>${S.msgs[key].map(m=>`<p class="msg${m.by===meId?' me':''}">${esc(m.t)}</p>`).join('')||'<p class="empty">No messages yet. Say hello!</p>'}<div class="row send"><input id="msg" aria-label="Message" placeholder="Message…"><button data-act="send">Send</button></div></section>`;
+},
+profile(){
+  const posts=S.posts.filter(p=>p.by===meId).reverse(),work=S.posts.filter(p=>p.task&&sees(p));
+  return `<section><div class="head">${av(meId,'xl')}<div class="stats"><span><b>${posts.length}</b>posts</span><span><b>${work.filter(p=>p.task.done).length}/${work.length}</b>assignments done</span></div></div><label>Profile photo<input type="file" accept="image/*" id="pfp"></label><label>Name<input id="name" maxlength="24" value="${esc(me().name)}"></label><label>Bio<textarea id="bio" rows="2">${esc(me().bio)}</textarea></label><div class="grid">${posts.map(p=>p.img?`<img src="${p.img}" alt="">`:`<div>${esc(p.task?p.task.title:p.text)}</div>`).join('')}</div><button class="plain" data-act="reset">Reset demo</button></section>`;
+}};
+
+function render(){
+  if(tab==='chat'&&me().role==='student')tab='home';
+  $('view').innerHTML=VIEWS[tab]();
+  $('nav').innerHTML=[['home','Home','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['tasks','Assignments','M5 4h14v17H5zM9 4V2h6v2M8 13l3 3 5-6'],['new','Create','M12 5v14M5 12h14'],['chat','Messages','M4 5h16v12H9l-5 4z'],['profile','Profile']]
+    .filter(x=>x[0]!=='chat'||me().role!=='student')
+    .map(([k,label,d])=>`<button data-act="tab" data-id="${k}" aria-current="${tab===k}">${d?icon(d):av(meId,'xs')}${label}</button>`).join('');
+  if($('kid'))hint();
+}
+function hint(){
+  const p=[...S.posts].reverse().find(p=>p.goal&&p.kid===$('kid').value);
+  $('hint').textContent=p?`Their latest goal is about ${p.goal.topic.toLowerCase()}. Idea: ${HELP[p.goal.topic][0]}.`:'No goals from this student yet.';
+}
+function toast(m){
+  $('toast').textContent=m;$('toast').hidden=false;
+  clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2600);
+  return false;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('Couldn’t save, so this may disappear after a refresh.')}}
+async function shrink(file,max){
+  const img=await createImageBitmap(file),k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=img.width*k;c.height=img.height*k;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.75);
+}
+
+const ACT={
+as:id=>{meId=id;chat=null},
+tab:id=>{tab=id;chat=null;draft='';scrollTo(0,0)},
+open:id=>{chat=id},
+back:()=>{chat=null},
+like:id=>{const p=post(id);p.likes=p.likes.includes(meId)?p.likes.filter(x=>x!==meId):[...p.likes,meId]},
+comment:id=>{const t=$('c'+id).value.trim();if(!t)return false;post(id).comments.push({by:meId,t})},
+done:id=>{const k=post(id).task;k.done=!k.done},
+send:()=>{const t=$('msg').value.trim();if(!t)return false;S.msgs[me().role==='parent'?meId:chat].push({by:meId,t})},
+share:()=>{
+  const teacher=me().role==='teacher',text=$('text').value.trim(),title=teacher?$('title').value.trim():'',topic=$('topic')?.value;
+  if(teacher&&!title)return toast('Name the assignment first.');
+  if(!teacher&&!text&&!draft)return toast('Write a caption or add a photo.');
+  S.posts.push({id:Date.now(),at:Date.now(),by:meId,kid:teacher?$('kid').value:me().kid||meId,text,img:draft,likes:[],comments:[],task:teacher?{title,due:$('due').value}:null,goal:topic?{topic,progress:0}:null});
+  draft='';tab='home';scrollTo(0,0);
+},
+reset:()=>{S=fresh();tab='home'}};
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');
+  if(!b)return;
+  if(b.dataset.act==='reset'&&!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to erase everything';return}
+  if(ACT[b.dataset.act](b.dataset.id)===false)return;
+  save();render();
+  if(tab==='chat')scrollTo(0,document.body.scrollHeight);
+});
+document.addEventListener('change',async e=>{
+  const el=e.target;
+  if(el.type==='file'){
+    if(!el.files[0])return;
+    try{
+      const url=await shrink(el.files[0],el.id==='pfp'?240:800);
+      if(el.id==='pfp'){me().pic=url;save();render()}
+      else{draft=url;$('preview').src=url;$('preview').hidden=false}
+    }catch{toast('That photo wouldn’t open. Try a JPG or PNG.')}
+  }else if(el.type==='range'){post(el.dataset.id).goal.progress=+el.value;save();render()}
+  else if(el.id==='name'){if(el.value.trim()){me().name=el.value.trim();save()}}
+  else if(el.id==='bio'){me().bio=el.value;save()}
+  else if(el.id==='kid')hint();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.row input'))e.target.nextElementSibling.click()});
+render();
+</script>
+</body>
+</html>
